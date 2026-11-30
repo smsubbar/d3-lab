@@ -44,13 +44,31 @@
           .attr("viewBox", "0 0 200 100");
 
         // WRITE SOLUTION TO 1.0 BELOW
+        
 
         // Step 1: Create a Linear Scale function to map population to SVG units
         // See https://d3js.org/d3-scale/linear#_linear
+        const linear_scale = d3.scaleLinear([0,10000000],[0,190])
+
 
         // note: for-of is akin to a Python for-in loop
+        let n = 0; //Counter to modify axis values per city
         for (let city of cities) {
           // Step 2: append a rect & text element for each one
+            div10.append("rect")
+                .attr('x',0)
+                .attr('y',n*20)
+                .attr("width",linear_scale(city.population))
+                .attr("height",15)
+                .attr("fill",'blue');
+
+            div10.append("text")
+                .attr('x',0)
+                .attr('y',n*20+10)
+                .attr("fill",'white')
+                .attr("font-size",'6px')
+                .text(city.city);
+            n++; // Add +1 to counter to move onto next city in dict
         }
       </script>
     </section>
@@ -88,7 +106,25 @@
           .attr("viewBox", "0 0 200 100");
 
         // WRITE SOLUTION TO 1.1 BELOW
-        d3.selectAll("rect");
+        div11.selectAll("rect")
+        .data(cities)
+        .join("rect")
+        .attr('x',0)
+        .attr('y',(d,i)=>i*20) 
+        .attr('width', d=>linear_scale(d.population)) // d functions like (for d in cities)
+        .attr("height",15)
+        .attr('fill', 'blue');
+
+        div11.selectAll("text")
+        .data(cities)
+        .join("text")
+        .attr('x',0)
+        .attr('y',(d,i)=>i*20+10)
+        .attr("fill",'white')
+        .attr("font-size",'6px')
+        .text(d=>d.city);
+
+
       </script>
     </section>
 
@@ -96,7 +132,7 @@
       <h2>1.2 - D3 Axis</h2>
       <p>
         For this problem, we'll start with a copy of the above and add an axis
-        and additonal labels with custom text elements.
+        and additional labels with custom text elements.
       </p>
 
       <div class="svg-output" id="part1_2">
@@ -113,6 +149,29 @@
 
         // WRITE SOLUTION TO 1.2 BELOW
         // (you can copy/paste 1.1 to start this one)
+        div12.selectAll("rect")
+        .data(cities)
+        .join("rect")
+        .attr('x',0)
+        .attr('y',(d,i)=>i*15) 
+        .attr('width', d=>linear_scale(d.population)) // d functions like (for d in cities)
+        .attr("height",10)
+        .attr('fill', 'blue');
+
+        div12.selectAll("text")
+        .data(cities)
+        .join("text")
+        .attr('x',0)
+        .attr('y',(d,i)=>i*15+7.5)
+        .attr("fill",'white')
+        .attr("font-size",'4px')
+        .text(d=>d.city);
+
+        div12
+        .append("g")
+        .attr("transform",'translate(0,80)')
+        .call(d3.axisBottom(linear_scale).ticks(5))
+        .attr("font-size",'4px');
       </script>
     </section>
 
