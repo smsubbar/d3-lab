@@ -210,17 +210,44 @@
         // WRITE SOLUTION TO 1.3 BELOW
         // (you can copy/paste 1.2 to start this one)
 
+
+        div13.selectAll("text")
+            .data(cities)
+            .join("text")
+            .attr('x',0)
+            .attr('y',(d,i)=>i*15+7.5)
+            .attr("fill",'white')
+            .attr("font-size",'4px')
+            .text(d=>d.city);
+
+        div13.selectAll("rect")
+            .data(cities)
+            .join("rect")
+            .attr('x',0)
+            .attr('y',(d,i)=>i*15) 
+            .attr('width', d=>linear_scale(d.population)) // d functions like (for d in cities)
+            .attr("height",10)
+            .attr('fill', 'blue')
+
         // Step 1
         // this is the start of a method that could be passed to on as described above.
-        function onHover(event, d) {
-          // gets the element where the event occurred
-          // you'll need to add the behavior you want to happen
-          // and attach this function to the mouseover event
-          d3.select(this);
-        }
 
+            .on("mouseover", function onHover(event, d){
+            // gets the element where the event occurred
+            // you'll need to add the behavior you want to happen
+            // and attach this function to the mouseover event
+            d3.select(this)
+            .attr("fill","yellow");
+
+            }
+            )
         // Step 2
         // You will also need a function to handle the mouse exiting and attach that to "mouseout"
+            .on("mouseout", function onLeave(event, d) {
+                d3.select(this)
+                .attr("fill","blue");
+            }
+            )
       </script>
     </section>
   </body>

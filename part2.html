@@ -33,7 +33,7 @@
       </ol>
 
       <!-- Step 1: add reference image -->
-      <img src="your-chart-here.png" />
+      <img src="visualization3.png" />
 
       <div id="part2"></div>
 
@@ -41,9 +41,22 @@
         /*
         Step 2: add data (if small, can be embeded like the cities variable from part 2.
         
+        
         If you are using more data, look at 
         https://d3js.org/d3-fetch to load from a file added to this repo.
         */
+        const top10_eal = [
+          { state: "California", eal:30194921299.07},
+          { state: "Texas", eal:12347225287.65},
+          { state: "Florida", eal:8785878973.63},
+          { state: "Illinois", eal:6410338020.33},
+          { state: "Washington", eal:4688943879.33},
+          { state: "North Carolina", eal:4429515350.50},
+          { state: "New York", eal:4272807885.41},
+          { state: "Pennsylvania", eal:4069174295.10},
+          { state: "Missouri", eal:3937739989.38},
+          { state: "Arizona", eal:3600033950.94},
+        ];
 
         /*
         Step 3: Re-create the chart:
@@ -53,6 +66,106 @@
 
           Tip: https://d3-graph-gallery.com/graph/custom_legend.html might be helpful for considering how to build a legend.
         */
+        let div2 = d3
+        .select("#part2")
+        .append("svg")
+        .attr("width", 600)
+        .attr("height", 420)
+        .attr("viewBox", "0 0 600 420");
+
+        let linear_scale = d3
+        .scaleLinear()
+        .domain([0, 32e9])
+        .range([0, 450]);
+
+        // Color Scale (Orange to Red)
+        let color_scale = d3
+        .scaleSequential(d3.interpolateOrRd)
+        .domain([0, 32e9]);
+
+        // Title 
+        div2.append("text")
+        .attr("x", 300)
+        .attr("y", 20)
+        .attr("text-anchor", "middle")
+        .attr("font-weight", "bold")
+        .text("Top 10 States by Total Expected Annual Loss (EAL)");
+
+        // Bars 
+        div2.selectAll("rect")
+        .data(top10_eal)
+        .join("rect")
+        .attr("x", 110)
+        .attr("y", (d, i) => 40 + i * 33)
+        .attr("width", d => linear_scale(d.eal))
+        .attr("height", 28)
+        .attr("fill", d => color_scale(d.eal))
+        .on("mouseover", function (event, d) {
+            d3.select(this).attr("fill", "steelblue");
+            tooltip
+            .style("opacity", 1)
+            .text(d.state + ": $" + d3.format(",.2f")(d.eal));
+        })
+        .on("mousemove", function (event, d) {
+            tooltip
+            .style("left", event.pageX + 10 + "px")
+            .style("top", event.pageY - 25 + "px");
+        })
+        .on("mouseout", function (event, d) {
+            d3.select(this).attr("fill", color_scale(d.eal));
+            tooltip.style("opacity", 0);
+        });
+
+        // State labels
+        div2.selectAll("text.state")
+        .data(top10_eal)
+        .join("text")
+        .attr("class", "state")
+        .attr("x", 105)
+        .attr("y", (d, i) => 40 + i * 33 + 18)
+        .attr("text-anchor", "end")
+        .attr("font-size", "12px")
+        .text(d => d.state);
+
+        // X axis
+        div2.append("g")
+        .attr("transform", "translate(110,375)")
+        .call(
+            d3.axisBottom(linear_scale)
+            .ticks(8)
+            .tickFormat(d => "$" + (d / 1e9).toFixed(1))
+        );
+
+        // X axis label
+        div2.append("text")
+        .attr("x", 335)
+        .attr("y", 410)
+        .attr("text-anchor", "middle")
+        .attr("font-weight", "bold")
+        .text("Total Expected Annual Loss ($ Billions)");
+
+        // Y axis label
+        div2.append("text")
+        .attr("transform", "rotate(-90)")
+        .attr("x", -205)
+        .attr("y", 15)
+        .attr("text-anchor", "middle")
+        .attr("font-weight", "bold")
+        .text("State");
+
+        // Tooltip showing Total EAL value
+        let tooltip = d3
+        .select("body")
+        .append("div")
+        .style("position", "absolute")
+        .style("background", "black")
+        .style("color", "white")
+        .style("padding", "5px 8px")
+        .style("font-size", "12px")
+        .style("border-radius", "4px")
+        .style("pointer-events", "none")
+        .style("opacity", 0);
+
       </script>
     </section>
   </body>
